@@ -43,7 +43,7 @@ export default function ConnPanel(): JSX.Element | null {
     const onDown = (e: MouseEvent): void => {
       const target = e.target as HTMLElement
       if (panelRef.current?.contains(target)) return
-      if (target.closest('.conn-switch') || target.closest('.menu')) return
+      if (target.closest('.conn-switch') || target.closest('.menu') || target.closest('.modal-backdrop')) return
       close()
     }
     document.addEventListener('mousedown', onDown)

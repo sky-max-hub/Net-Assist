@@ -34,7 +34,7 @@ export default function CmdPanel({ onFill, onSendNow }: Props): JSX.Element | nu
   const [query, setQuery] = useState('')
   const [folderMenu, setFolderMenu] = useState<FolderMenuState | null>(null)
 
-  const style = useAnchoredPanel({ open, anchorSelector: '#cmd-bar', panelRef, placement: 'above' })
+  const style = useAnchoredPanel({ open, anchorSelector: '#cmd-bar-settings', panelRef, placement: 'above', align: 'end' })
 
   useEffect(() => {
     if (!open) return
@@ -42,7 +42,7 @@ export default function CmdPanel({ onFill, onSendNow }: Props): JSX.Element | nu
     const onDown = (e: MouseEvent): void => {
       const target = e.target as HTMLElement
       if (panelRef.current?.contains(target)) return
-      if (target.closest('#cmd-bar') || target.closest('.menu')) return
+      if (target.closest('#cmd-bar') || target.closest('.menu') || target.closest('.modal-backdrop')) return
       close()
     }
     document.addEventListener('mousedown', onDown)

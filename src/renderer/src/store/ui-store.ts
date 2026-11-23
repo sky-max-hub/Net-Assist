@@ -142,7 +142,8 @@ export const useUiStore = create<UiStore>((set, get) => ({
   closeCmdDrawer: () => set({ cmdDrawerOpen: false }),
   closeAllOverlays: () => set({ connPanelOpen: false, cmdPanelOpen: false, cmdDrawerOpen: false }),
 
-  openCommandModal: (target) => set({ commandModal: target, connPanelOpen: false, cmdPanelOpen: false, cmdDrawerOpen: false }),
+  // 指令弹窗叠在父浮层之上，不关闭父浮层（用户改完设置还要继续操作）
+  openCommandModal: (target) => set({ commandModal: target }),
   closeCommandModal: () => set({ commandModal: null }),
   openFolderModal: (target) => set({ folderModal: target }),
   closeFolderModal: () => set({ folderModal: null })

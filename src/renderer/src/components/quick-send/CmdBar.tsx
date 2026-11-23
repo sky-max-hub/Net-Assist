@@ -40,6 +40,7 @@ export default function CmdBar(): JSX.Element {
         </span>
         <span className="spacer" />
         <button
+          id="cmd-bar-settings"
           className="cmd-bar-link"
           aria-expanded={panelOpen}
           disabled={disabled}

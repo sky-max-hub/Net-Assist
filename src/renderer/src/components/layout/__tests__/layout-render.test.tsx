@@ -165,5 +165,7 @@ describe('快捷指令设置浮层', () => {
     expect(filled).toEqual(['ping'])
     fireEvent.click(container.querySelector('.cq-edit')!)
     expect(useUiStore.getState().commandModal).toEqual({ mode: 'edit', commandId: 'c1' })
+    // 父浮层不关闭：改完指令还能继续在同一面板里操作
+    expect(useUiStore.getState().cmdPanelOpen).toBe(true)
   })
 })

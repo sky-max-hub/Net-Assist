@@ -49,7 +49,11 @@ export default function MainLayout(): JSX.Element {
         if (useTabStore.getState().activeTabId) useUiStore.getState().toggleCmdDrawer()
         return
       }
-      if (e.key === 'Escape') useUiStore.getState().closeAllOverlays()
+      if (e.key === 'Escape') {
+        // 弹窗 / 菜单自己处理 Esc，别把底下的浮层一起关掉
+        if (document.querySelector('.modal-backdrop') || document.querySelector('.menu')) return
+        useUiStore.getState().closeAllOverlays()
+      }
     }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
