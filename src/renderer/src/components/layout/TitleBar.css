@@ -37,7 +37,7 @@
 .conn-rail-empty { flex: none; height: 28px; padding: 0 11px; border: 1px dashed var(--border); border-radius: 999px; background: transparent; color: var(--muted); font-size: 12px; white-space: nowrap; transition: border-color var(--motion-fast) var(--ease-standard), color var(--motion-fast) var(--ease-standard), background var(--motion-fast) var(--ease-standard); }
 .conn-rail-empty:hover { border-color: var(--meta); color: var(--fg); background: var(--surface-warm); }
 /* 窗口控件区（原生叠加或自绘兜底，宽度一致） */
-.win-controls-area { flex: none; align-self: stretch; display: flex; align-items: stretch; justify-content: flex-end; min-width: 138px; -webkit-app-region: no-drag; }
+.win-controls-area { flex: none; align-self: stretch; display: flex; align-items: stretch; justify-content: flex-end; -webkit-app-region: no-drag; }
 .wc-btn { width: 46px; height: 46px; display: grid; place-items: center; border: 0; background: transparent; color: var(--fg-2); transition: background var(--motion-fast) var(--ease-standard), color var(--motion-fast) var(--ease-standard); }
 .wc-btn:hover { background: color-mix(in oklab, var(--fg) 8%, transparent); }
 .wc-close:hover { background: var(--danger); color: #fff; }

@@ -1,17 +1,13 @@
 import Icon from '../common/Icons'
 
 /**
- * 无边框窗口的兜底按钮：只有系统没有提供 Window Controls Overlay 时才渲染，
- * 保证任何平台都能最小化/最大化/关闭窗口。
+ * 窗口按钮：Windows/Linux 自绘（macOS 用原生红黄绿，不渲染）。
+ * 自绘而不是用系统 titleBarOverlay，是为了让弹窗遮罩能一起盖住这些按钮。
  */
 export default function WindowControls(): JSX.Element | null {
-  if (typeof navigator === 'undefined') return null
-  const overlay = (navigator as unknown as { windowControlsOverlay?: { visible?: boolean } }).windowControlsOverlay
-  const hasNativeControls = overlay?.visible === true
-  if (hasNativeControls) return <div className="win-controls-area" aria-hidden="true" />
-
-  const api = window.electronAPI?.window
-  if (!api) return null
+  const api = typeof window === 'undefined' ? undefined : window.electronAPI?.window
+  const platform = typeof window === 'undefined' ? 'win32' : window.electronAPI?.platform ?? 'win32'
+  if (!api || platform === 'darwin') return null
 
   return (
     <div className="win-controls-area">

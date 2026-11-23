@@ -18,11 +18,10 @@ function createWindow(): void {
     title: 'NetAssist',
     icon: nativeImage.createFromPath(iconPath),
     backgroundColor: '#ffffff',
-    // 无边框：标题栏由渲染层自绘，窗口按钮交给系统叠加（Windows/Linux）或原生红黄绿（macOS）
+    // 无边框：标题栏与窗口按钮都由渲染层自绘（macOS 保留原生红黄绿），
+    // 这样弹窗遮罩能把窗口按钮一起盖住，不会出现「按钮亮着、其余变暗」。
     titleBarStyle: isMac ? 'hiddenInset' : 'hidden',
-    ...(isMac
-      ? { trafficLightPosition: { x: 14, y: 17 } }
-      : { titleBarOverlay: { color: '#ffffff', symbolColor: '#1d1d1f', height: 46 } }),
+    ...(isMac ? { trafficLightPosition: { x: 14, y: 17 } } : {}),
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
       sandbox: false,

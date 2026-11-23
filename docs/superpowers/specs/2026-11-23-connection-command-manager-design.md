@@ -256,10 +256,11 @@ export interface QuickCommandTree {
 
 ## 9. 窗口外观
 
-- 主进程：`titleBarStyle: 'hidden'`；Windows/Linux 用 `titleBarOverlay: { color: '#ffffff', symbolColor: '#1d1d1f', height: 46 }`；macOS 用 `titleBarStyle: 'hiddenInset'` + `trafficLightPosition: { x: 14, y: 17 }`。
+- 主进程：`titleBarStyle: 'hidden'`（macOS 用 `hiddenInset` + `trafficLightPosition: { x: 14, y: 17 }`）。
+- 窗口按钮**自绘**（Windows/Linux），不使用 `titleBarOverlay`：原生叠加按钮画在页面之上，弹窗遮罩盖不住它们，会出现「按钮亮着、其余变暗」。
 - 渲染层：`.titlebar { -webkit-app-region: drag }`，其中所有按钮、输入框、胶囊为 `no-drag`。
 - 平台适配：`preload` 暴露 `platform`（`process.platform`）。macOS 左侧预留 84px 给红黄绿；Windows/Linux 右侧预留 138px 给系统控件；通过 `.titlebar[data-platform]` 切换 padding。
-- **兜底**：若 `navigator.windowControlsOverlay` 不可用（`visible === false`）且平台为 win32/linux，则渲染自绘的 最小化 / 最大化 / 关闭 三颗按钮，走新增 IPC `WINDOW_MINIMIZE` / `WINDOW_TOGGLE_MAXIMIZE` / `WINDOW_CLOSE`。这条兜底保证「改无边框」不会让用户关不掉窗口。
+- 自绘按钮走 IPC `WINDOW_MINIMIZE` / `WINDOW_TOGGLE_MAXIMIZE` / `WINDOW_CLOSE`；macOS 保留原生红黄绿不渲染自绘按钮。
 - 无边框后仍要保证：双击标题栏空白处最大化（Electron 在 drag 区域默认支持）；最小尺寸 900×600 不变。
 
 ## 10. 样式来源
