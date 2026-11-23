@@ -12,12 +12,13 @@ import type {
   ClientLeftPayload,
   SaveTabsPayload,
   EncodeTextPayload,
-  SaveQuickSendPayload,
-  QuickSendData
+  SaveCommandTreePayload
 } from '../shared/ipc-channels'
-import type { PersistedTab } from '../shared/types'
+import type { PersistedTab, QuickCommandTree } from '../shared/types'
 
 const electronAPI = {
+  platform: process.platform,
+
   // Renderer -> Main (invoke)
   connect: (payload: ConnectPayload): Promise<void> => {
     return ipcRenderer.invoke(IPC_CHANNELS.CONN_CONNECT, payload)
@@ -90,12 +91,24 @@ const electronAPI = {
     }
   },
 
-  quickSend: {
-    load: (): Promise<QuickSendData> => {
-      return ipcRenderer.invoke(IPC_CHANNELS.QS_LOAD)
+  commands: {
+    load: (): Promise<QuickCommandTree> => {
+      return ipcRenderer.invoke(IPC_CHANNELS.COMMANDS_LOAD)
     },
-    save: (data: QuickSendData): void => {
-      ipcRenderer.send(IPC_CHANNELS.QS_SAVE, { data } as SaveQuickSendPayload)
+    save: (tree: QuickCommandTree): void => {
+      ipcRenderer.send(IPC_CHANNELS.COMMANDS_SAVE, { tree } as SaveCommandTreePayload)
+    }
+  },
+
+  window: {
+    minimize: (): void => {
+      ipcRenderer.send(IPC_CHANNELS.WINDOW_MINIMIZE)
+    },
+    toggleMaximize: (): void => {
+      ipcRenderer.send(IPC_CHANNELS.WINDOW_TOGGLE_MAXIMIZE)
+    },
+    close: (): void => {
+      ipcRenderer.send(IPC_CHANNELS.WINDOW_CLOSE)
     }
   }
 }

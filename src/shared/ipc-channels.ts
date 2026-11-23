@@ -1,4 +1,4 @@
-import type { TabType, TabStatus, TabConfig, ClientInfo, PersistedTab } from './types'
+import type { TabType, TabStatus, TabConfig, ClientInfo, PersistedTab, QuickCommandTree } from './types'
 
 // ---- Channel 名称常量 ----
 export const IPC_CHANNELS = {
@@ -24,11 +24,16 @@ export const IPC_CHANNELS = {
   // Renderer -> Main (invoke — encoding)
   ENCODE_TEXT: 'encode:text',
 
-  // Renderer -> Main (invoke — quick send persistence)
-  QS_LOAD: 'qs:load',
+  // Renderer -> Main (invoke — command tree persistence)
+  COMMANDS_LOAD: 'commands:load',
 
-  // Renderer -> Main (send — quick send persistence)
-  QS_SAVE: 'qs:save'
+  // Renderer -> Main (send — command tree persistence)
+  COMMANDS_SAVE: 'commands:save',
+
+  // Renderer -> Main (send — window controls, frameless window fallback)
+  WINDOW_MINIMIZE: 'window:minimize',
+  WINDOW_TOGGLE_MAXIMIZE: 'window:toggle-maximize',
+  WINDOW_CLOSE: 'window:close'
 } as const
 
 // ---- Renderer -> Main Payloads ----
@@ -95,12 +100,7 @@ export interface EncodeTextPayload {
   encoding: string
 }
 
-// ---- QuickSend Persistence ----
-export interface QuickSendData {
-  items: import('./types').QuickSendItem[]
-  groups: import('./types').QuickSendGroup[]
-}
-
-export interface SaveQuickSendPayload {
-  data: QuickSendData
+// ---- Command tree persistence ----
+export interface SaveCommandTreePayload {
+  tree: QuickCommandTree
 }

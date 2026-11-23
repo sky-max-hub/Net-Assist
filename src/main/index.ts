@@ -6,6 +6,8 @@ import { ConnectionManager } from './connections/connection-manager'
 
 let connectionManager: ConnectionManager
 
+const isMac = process.platform === 'darwin'
+
 function createWindow(): void {
   const iconPath = join(__dirname, '../../resources/icon.ico')
   const mainWindow = new BrowserWindow({
@@ -15,6 +17,12 @@ function createWindow(): void {
     minHeight: 600,
     title: 'NetAssist',
     icon: nativeImage.createFromPath(iconPath),
+    backgroundColor: '#ffffff',
+    // 无边框：标题栏由渲染层自绘，窗口按钮交给系统叠加（Windows/Linux）或原生红黄绿（macOS）
+    titleBarStyle: isMac ? 'hiddenInset' : 'hidden',
+    ...(isMac
+      ? { trafficLightPosition: { x: 14, y: 17 } }
+      : { titleBarOverlay: { color: '#ffffff', symbolColor: '#1d1d1f', height: 46 } }),
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
       sandbox: false,

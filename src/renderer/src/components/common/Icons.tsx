@@ -4,6 +4,7 @@ export type IconName =
   | 'network' | 'client' | 'server' | 'udp' | 'plus' | 'chevron' | 'folder'
   | 'play' | 'pencil' | 'trash' | 'copy' | 'check' | 'x' | 'send' | 'split'
   | 'merge' | 'history' | 'search' | 'sliders' | 'chevron-up' | 'arrow-right' | 'chevron-left'
+  | 'eye' | 'eye-off' | 'minimize' | 'maximize'
 
 const PATHS: Record<IconName, React.ReactNode> = {
   network: (<><circle cx="6" cy="6" r="2.2" /><circle cx="18" cy="6" r="2.2" /><circle cx="12" cy="18" r="2.2" /><path d="M6 6h12M6 6l6 12M18 6l-6 12" /></>),
@@ -27,7 +28,11 @@ const PATHS: Record<IconName, React.ReactNode> = {
   sliders: (<><path d="M4 8h10M18 8h2M4 16h4M12 16h8" /><circle cx="16" cy="8" r="2" /><circle cx="10" cy="16" r="2" /></>),
   'chevron-up': (<path d="M6 15l6-6 6 6" />),
   'arrow-right': (<path d="M5 12h14M13 6l6 6-6 6" />),
-  'chevron-left': (<path d="M15 6l-6 6 6 6" />)
+  'chevron-left': (<path d="M15 6l-6 6 6 6" />),
+  eye: (<><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" /><circle cx="12" cy="12" r="3" /></>),
+  'eye-off': (<><path d="M4 4l16 16" /><path d="M9.9 5.9A9.7 9.7 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a17 17 0 0 1-2.8 3.6M6.2 7.8A17 17 0 0 0 2.5 12S6 18.5 12 18.5a9.7 9.7 0 0 0 4.2-.95" /><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" /></>),
+  minimize: (<path d="M6 12h12" />),
+  maximize: (<rect x="6" y="6" width="12" height="12" rx="1.5" />)
 }
 
 interface IconProps { name: IconName; size?: number; className?: string; style?: React.CSSProperties; onClick?: React.MouseEventHandler<SVGSVGElement> }

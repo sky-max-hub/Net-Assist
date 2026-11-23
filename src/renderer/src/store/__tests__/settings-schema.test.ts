@@ -11,7 +11,7 @@ describe('settings-schema', () => {
     expect(SETTINGS_DEFAULTS.maxTabs).toBe(20)
     expect(SETTINGS_DEFAULTS.msgLimit).toBe(5000)
     expect(SETTINGS_DEFAULTS.defaultEnc).toBe('UTF-8')
-    expect(SETTINGS_DEFAULTS.quickTagsCount).toBe(5)
+    expect(SETTINGS_DEFAULTS.historyLimit).toBe(50)
   })
   it('Schema 含 5 分类且每项 key 在默认值中有值', () => {
     expect(SETTINGS_SCHEMA).toHaveLength(5)

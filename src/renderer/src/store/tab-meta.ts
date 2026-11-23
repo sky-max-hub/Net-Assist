@@ -1,4 +1,4 @@
-import type { TabState, TabStatus, TabType, QuickSendGroup, QuickSendItem } from '../../shared/types'
+import type { TabState, TabStatus, TabType, TcpClientConfig, TcpServerConfig, UdpConfig } from '../../shared/types'
 import type { IconName } from '../components/common/Icons'
 
 export interface TypeMeta { label: string; pill: string; tag: string; icon: IconName }
@@ -43,22 +43,24 @@ export function statusLabelFor(tab: TabState, clientCount: number): string {
   return STATUS_META[tab.status].label
 }
 
+/** 连接端点摘要，用于标题栏胶囊提示与连接浮层元信息 */
+export function connEndpoint(tab: TabState): string {
+  if (tab.type === 'tcp-server') return `监听 ${(tab.config as TcpServerConfig).port}`
+  if (tab.type === 'udp') {
+    const c = tab.config as UdpConfig
+    return `本地 ${c.localPort} → ${c.targetHost}:${c.targetPort}`
+  }
+  const c = tab.config as TcpClientConfig
+  return `${c.host}:${c.port}`
+}
+
 export function filterConnections(tabs: TabState[], query: string): TabState[] {
   const q = query.trim().toLowerCase()
   if (!q) return tabs
-  return tabs.filter((t) => t.title.toLowerCase().includes(q) || TYPE_META[t.type].label.toLowerCase().includes(q))
-}
-
-export interface FilteredGroup { group: QuickSendGroup; items: QuickSendItem[] }
-
-export function filterCommands(groups: QuickSendGroup[], items: QuickSendItem[], query: string): FilteredGroup[] {
-  const q = query.trim().toLowerCase()
-  const match = (s: string) => s.toLowerCase().includes(q)
-  const result: FilteredGroup[] = []
-  for (const group of groups) {
-    const groupItems = items.filter((it) => it.groupId === group.id)
-    const matched = q ? groupItems.filter((it) => match(it.name) || match(it.content)) : groupItems
-    if (!q || match(group.name) || matched.length > 0) result.push({ group, items: matched })
-  }
-  return result
+  return tabs.filter((t) =>
+    [t.title, TYPE_META[t.type].label, STATUS_META[t.status].label, connEndpoint(t)]
+      .join(' ')
+      .toLowerCase()
+      .includes(q)
+  )
 }

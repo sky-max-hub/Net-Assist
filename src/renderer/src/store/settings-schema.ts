@@ -16,7 +16,7 @@ export interface SettingsCategory { key: string; label: string; icon: string; gr
 export const SETTINGS_DEFAULTS: Settings = {
   restoreTabs: true, autoConnect: false, closeConfirm: true, maxTabs: 20, uiLang: 'zh-CN',
   msgLimit: 5000, timeFormat: 'ms', autoScroll: true, wrapLines: true, hexUppercase: true, hexCols: 16,
-  defaultEnc: 'UTF-8', lfcrDefault: false, sendAfterClear: true, historyLimit: 50, historyPersist: false, quickTagsCount: 5,
+  defaultEnc: 'UTF-8', lfcrDefault: false, sendAfterClear: true, historyLimit: 50, historyPersist: false,
   autoReconnect: false, reconnectDelay: 3, reconnectMax: 5, connTimeout: 3000, keepalive: false, udpRetry: false,
   exportFormat: 'TXT', autoLog: false, logRetention: 30, logLevel: 'info'
 }
@@ -51,8 +51,7 @@ export const SETTINGS_SCHEMA: SettingsCategory[] = [
     ] },
     { title: '发送历史', items: [
       { type: 'select', key: 'historyLimit', label: '历史保留条数', options: [[20, '20 条'], [50, '50 条'], [100, '100 条']] },
-      { type: 'switch', key: 'historyPersist', label: '跨会话保留', desc: '重启后仍可 Ctrl+↑↓ 回溯' },
-      { type: 'select', key: 'quickTagsCount', label: '快捷指令标签数量', options: [[3, '3 个'], [5, '5 个'], [8, '8 个']] }
+      { type: 'switch', key: 'historyPersist', label: '跨会话保留', desc: '重启后仍可 Ctrl+↑↓ 回溯' }
     ] }
   ] },
   { key: 'connection', label: '连接', icon: 'network', groups: [

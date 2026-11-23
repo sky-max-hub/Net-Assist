@@ -9,6 +9,9 @@ import { useUiStore } from '../../store/ui-store'
 import { isLive } from '../../store/tab-meta'
 import Icon from '../common/Icons'
 import Menu, { menuPosition } from '../common/Menu'
+import CmdBar from '../quick-send/CmdBar'
+import CmdDrawer from '../quick-send/CmdDrawer'
+import CmdPanel from '../quick-send/CmdPanel'
 import './SendPanel.css'
 
 // 显示标签大写，存储值用小写 EncodingMode（与 IPC/主进程约定一致）
@@ -21,10 +24,7 @@ const ENCODINGS: { label: string; value: EncodingMode }[] = [
 export default function SendPanel({ tab }: { tab: TabState }): JSX.Element {
   const tabId = tab.id
   const updateSendOptions = useTabStore((s) => s.updateSendOptions)
-  const quickSendItems = useTabStore((s) => s.quickSendItems)
-  const quickTagsCount = (useUiStore((s) => s.settings.quickTagsCount) as number) || 5
   const showToast = useUiStore((s) => s.showToast)
-  const openQuickSendModal = useUiStore((s) => s.openQuickSendModal)
   const { send } = useIpc()
 
   const encoding = tab.sendOptions.encoding
@@ -86,10 +86,8 @@ export default function SendPanel({ tab }: { tab: TabState }): JSX.Element {
     { key: 'Mod-ArrowDown', run: () => { handlersRef.current.historyDown(); return true } }
   ], [])
 
-  const chips = quickSendItems.slice(0, quickTagsCount)
-
   const fill = (content: string): void => { setInput(content); editorRef.current?.focus() }
-  const chipSend = (content: string): void => { if (isConnected) { doSend(content) } else showToast('请先建立连接') }
+  const sendNow = (content: string): void => { if (isConnected) { void doSend(content) } else showToast('请先建立连接') }
 
   const ctrlHits = countControlChars(input)
   const asciiHint = ctrlHits.length ? `ASCII: ${ctrlHits.join(', ')}` : ''
@@ -119,21 +117,7 @@ export default function SendPanel({ tab }: { tab: TabState }): JSX.Element {
         </button>
       </div>
 
-      {chips.length > 0 ? (
-        <div className="cmp-chips">
-          {chips.map((c) => (
-            <span key={c.id} className="chip" title="点击填入发送框" onClick={() => fill(c.content)}>
-              <span className="chip-name">{c.name}</span>
-              <Icon name="play" size={12} className="chip-send" title="立即发送"
-                onClick={(e) => { e.stopPropagation(); chipSend(c.content) }} />
-            </span>
-          ))}
-        </div>
-      ) : (
-        <div className="cmp-chips">
-          <span className="chip" onClick={openQuickSendModal}>+ 添加快捷指令</span>
-        </div>
-      )}
+      <CmdBar />
 
       <div className="cmp-row">
         <CrPreservingEditor
@@ -155,6 +139,9 @@ export default function SendPanel({ tab }: { tab: TabState }): JSX.Element {
         {asciiHint && <span className="ascii-hint">{asciiHint}</span>}
         <span className="enc-hint">{encHint}</span>
       </div>
+
+      <CmdDrawer onFill={fill} onSendNow={sendNow} hasTab />
+      <CmdPanel onFill={fill} onSendNow={sendNow} />
 
       {historyMenu && (
         <Menu style={{ ...historyMenu, maxHeight: 190 }} onClose={() => setHistoryMenu(null)}>

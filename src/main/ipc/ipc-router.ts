@@ -1,4 +1,4 @@
-import { ipcMain } from 'electron'
+import { BrowserWindow, ipcMain } from 'electron'
 import { IPC_CHANNELS } from '../../shared/ipc-channels'
 import type {
   ConnectPayload,
@@ -7,11 +7,10 @@ import type {
   ServerSetTargetPayload,
   SaveTabsPayload,
   EncodeTextPayload,
-  SaveQuickSendPayload,
-  QuickSendData
+  SaveCommandTreePayload
 } from '../../shared/ipc-channels'
 import { ConnectionManager } from '../connections/connection-manager'
-import { getTabs, saveTabs, getQuickSend, saveQuickSend } from '../store/tab-store'
+import { getTabs, saveTabs, getCommandTree, saveCommandTree } from '../store/tab-store'
 import { encodeText } from '../encoding/gbk-codec'
 
 export function registerIpcHandlers(connectionManager: ConnectionManager): void {
@@ -60,13 +59,27 @@ export function registerIpcHandlers(connectionManager: ConnectionManager): void 
     }
   )
 
-  // QuickSend persistence
-  ipcMain.handle(IPC_CHANNELS.QS_LOAD, () => {
-    return getQuickSend()
+  // Command tree persistence
+  ipcMain.handle(IPC_CHANNELS.COMMANDS_LOAD, () => {
+    return getCommandTree()
   })
 
-  ipcMain.on(IPC_CHANNELS.QS_SAVE, (_event, payload: SaveQuickSendPayload) => {
-    saveQuickSend(payload.data)
+  ipcMain.on(IPC_CHANNELS.COMMANDS_SAVE, (_event, payload: SaveCommandTreePayload) => {
+    saveCommandTree(payload.tree)
+  })
+
+  // Frameless window controls (fallback when the native overlay is unavailable)
+  ipcMain.on(IPC_CHANNELS.WINDOW_MINIMIZE, (event) => {
+    BrowserWindow.fromWebContents(event.sender)?.minimize()
+  })
+  ipcMain.on(IPC_CHANNELS.WINDOW_TOGGLE_MAXIMIZE, (event) => {
+    const win = BrowserWindow.fromWebContents(event.sender)
+    if (!win) return
+    if (win.isMaximized()) win.unmaximize()
+    else win.maximize()
+  })
+  ipcMain.on(IPC_CHANNELS.WINDOW_CLOSE, (event) => {
+    BrowserWindow.fromWebContents(event.sender)?.close()
   })
 }
 
@@ -78,6 +91,9 @@ export function unregisterIpcHandlers(): void {
   ipcMain.removeHandler(IPC_CHANNELS.STORE_LOAD_TABS)
   ipcMain.removeAllListeners(IPC_CHANNELS.STORE_SAVE_TABS)
   ipcMain.removeHandler(IPC_CHANNELS.ENCODE_TEXT)
-  ipcMain.removeHandler(IPC_CHANNELS.QS_LOAD)
-  ipcMain.removeAllListeners(IPC_CHANNELS.QS_SAVE)
+  ipcMain.removeHandler(IPC_CHANNELS.COMMANDS_LOAD)
+  ipcMain.removeAllListeners(IPC_CHANNELS.COMMANDS_SAVE)
+  ipcMain.removeAllListeners(IPC_CHANNELS.WINDOW_MINIMIZE)
+  ipcMain.removeAllListeners(IPC_CHANNELS.WINDOW_TOGGLE_MAXIMIZE)
+  ipcMain.removeAllListeners(IPC_CHANNELS.WINDOW_CLOSE)
 }

@@ -1,11 +1,25 @@
+// @vitest-environment jsdom
 import { describe, it, expect, beforeEach } from 'vitest'
 import { useTabStore } from '../tab-store'
+import { emptyTree } from '../command-tree'
+
+interface SavedTab { id: string; hiddenCommandIds?: string[] }
+
+let savedTabs: SavedTab[][] = []
+
+beforeEach(() => {
+  savedTabs = []
+  useTabStore.setState({ tabs: [], activeTabId: null, commandTree: emptyTree() })
+  ;(window as any).electronAPI = {
+    store: {
+      loadTabs: () => Promise.resolve([]),
+      saveTabs: (tabs: SavedTab[]) => { savedTabs.push(tabs) }
+    },
+    commands: { load: () => Promise.resolve(emptyTree()), save: () => {} }
+  }
+})
 
 describe('useTabStore', () => {
-  beforeEach(() => {
-    useTabStore.setState({ tabs: [], activeTabId: null, quickSendItems: [] })
-  })
-
   it('creates a new tab', () => {
     const store = useTabStore.getState()
     const id = store.createTab('tcp-client')
@@ -14,6 +28,7 @@ describe('useTabStore', () => {
     expect(tabs).toHaveLength(1)
     expect(tabs[0].type).toBe('tcp-client')
     expect(tabs[0].status).toBe('idle')
+    expect(tabs[0].hiddenCommandIds).toEqual([])
     expect(activeTabId).toBe(id)
   })
 
@@ -42,9 +57,8 @@ describe('useTabStore', () => {
     const store = useTabStore.getState()
     const id = store.createTab('tcp-client')
     useTabStore.getState().closeTab(id!)
-    const { tabs, activeTabId } = useTabStore.getState()
-    expect(tabs).toHaveLength(0)
-    expect(activeTabId).toBeNull()
+    expect(useTabStore.getState().tabs).toHaveLength(0)
+    expect(useTabStore.getState().activeTabId).toBeNull()
   })
 
   it('adds message and enforces 5000 limit', () => {
@@ -56,20 +70,63 @@ describe('useTabStore', () => {
         direction: 'rx',
         remote: '127.0.0.1:8080',
         byteLength: 4,
-        raw: new ArrayBuffer(4)
+        raw: new ArrayBuffer(4),
+        text: ''
       })
     }
     const tab = useTabStore.getState().tabs.find((t) => t.id === id)
     expect(tab!.messages).toHaveLength(5000)
   })
 
-  it('adds, updates, and removes quick send items', () => {
-    useTabStore.getState().addQuickSendItem({ name: 'Ping', content: 'ping\r\n' })
-    expect(useTabStore.getState().quickSendItems).toHaveLength(1)
-    const item = useTabStore.getState().quickSendItems[0]
-    useTabStore.getState().updateQuickSendItem(item.id, { name: 'Ping v2' })
-    expect(useTabStore.getState().quickSendItems[0].name).toBe('Ping v2')
-    useTabStore.getState().removeQuickSendItem(item.id)
-    expect(useTabStore.getState().quickSendItems).toHaveLength(0)
+  it('persists hiddenCommandIds with the tab', () => {
+    const store = useTabStore.getState()
+    const id = store.createTab('tcp-client')!
+    store.addCommand({ name: 'Ping', content: 'ping', folderId: null })
+    const cmdId = useTabStore.getState().commandTree.commands[0].id
+    useTabStore.getState().toggleCommandVisible(id, cmdId)
+    const last = savedTabs[savedTabs.length - 1]
+    const persisted = last.find((t) => t.id === id)
+    expect(persisted?.hiddenCommandIds).toEqual([cmdId])
+  })
+
+  it('每个连接各自保存隐藏集合', () => {
+    const store = useTabStore.getState()
+    const a = store.createTab('tcp-client')!
+    const b = store.createTab('udp')!
+    store.addCommand({ name: 'Ping', content: 'ping', folderId: null })
+    const cmdId = useTabStore.getState().commandTree.commands[0].id
+    useTabStore.getState().toggleCommandVisible(a, cmdId)
+    const tabs = useTabStore.getState().tabs
+    expect(tabs.find((t) => t.id === a)!.hiddenCommandIds).toEqual([cmdId])
+    expect(tabs.find((t) => t.id === b)!.hiddenCommandIds).toEqual([])
+  })
+
+  it('删除指令会从所有连接的隐藏集合里剔除', () => {
+    const store = useTabStore.getState()
+    const a = store.createTab('tcp-client')!
+    const b = store.createTab('udp')!
+    store.addCommand({ name: 'Ping', content: 'ping', folderId: null })
+    const cmdId = useTabStore.getState().commandTree.commands[0].id
+    useTabStore.getState().toggleCommandVisible(a, cmdId)
+    useTabStore.getState().toggleCommandVisible(b, cmdId)
+    useTabStore.getState().removeCommand(cmdId)
+    const tabs = useTabStore.getState().tabs
+    expect(tabs.every((t) => t.hiddenCommandIds.length === 0)).toBe(true)
+    expect(useTabStore.getState().commandTree.commands).toHaveLength(0)
+  })
+
+  it('文件夹级显示开关作用于整棵子树', () => {
+    const store = useTabStore.getState()
+    const tabId = store.createTab('tcp-client')!
+    store.addFolder('A', null)
+    const folderId = useTabStore.getState().commandTree.folders[0].id
+    store.addFolder('A1', folderId)
+    store.addCommand({ name: 'x', content: 'x', folderId })
+    const subId = useTabStore.getState().commandTree.folders[0].folders[0].id
+    store.addCommand({ name: 'y', content: 'y', folderId: subId })
+    store.setFolderVisible(tabId, folderId, false)
+    expect(useTabStore.getState().tabs[0].hiddenCommandIds).toHaveLength(2)
+    store.setFolderVisible(tabId, folderId, true)
+    expect(useTabStore.getState().tabs[0].hiddenCommandIds).toHaveLength(0)
   })
 })

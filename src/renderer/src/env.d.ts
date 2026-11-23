@@ -11,11 +11,14 @@ import type {
   ClientJoinedPayload,
   ClientLeftPayload
 } from '../../shared/ipc-channels'
+import type { PersistedTab, QuickCommandTree } from '../../shared/types'
 
 type Unsubscribe = () => void
 
+declare global {
 interface Window {
   electronAPI: {
+    platform: string
     connect: (payload: ConnectPayload) => Promise<void>
     disconnect: (payload: DisconnectPayload) => Promise<void>
     send: (payload: SendPayload) => Promise<void>
@@ -25,5 +28,24 @@ interface Window {
     onError: (callback: (payload: ErrorPayload) => void) => Unsubscribe
     onClientJoined: (callback: (payload: ClientJoinedPayload) => void) => Unsubscribe
     onClientLeft: (callback: (payload: ClientLeftPayload) => void) => Unsubscribe
+    store: {
+      loadTabs: () => Promise<PersistedTab[]>
+      saveTabs: (tabs: PersistedTab[]) => void
+    }
+    encoding: {
+      encodeText: (text: string, encoding: string) => Promise<number[]>
+    }
+    commands: {
+      load: () => Promise<QuickCommandTree>
+      save: (tree: QuickCommandTree) => void
+    }
+    window: {
+      minimize: () => void
+      toggleMaximize: () => void
+      close: () => void
+    }
   }
 }
+}
+
+export {}

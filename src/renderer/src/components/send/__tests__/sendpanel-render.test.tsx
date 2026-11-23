@@ -11,7 +11,8 @@ describe('SendPanel 渲染（防白屏回归）', () => {
       tabs: [{
         id: 'tab-1', title: 'TCP Client 1', type: 'tcp-client', status: 'connected',
         config: { host: '127.0.0.1', port: 502 }, messages: [],
-        sendOptions: { encoding: 'utf-8', displayMode: 'text', lfToCr: false, splitView: true }
+        sendOptions: { encoding: 'utf-8', displayMode: 'text', lfToCr: false, splitView: true },
+        hiddenCommandIds: []
       }],
       activeTabId: 'tab-1'
     })
@@ -19,7 +20,7 @@ describe('SendPanel 渲染（防白屏回归）', () => {
       connect: () => Promise.resolve(), disconnect: () => Promise.resolve(), send: () => Promise.resolve(),
       serverSetTarget: () => Promise.resolve(), encoding: { encodeText: () => Promise.resolve([]) },
       store: { loadTabs: () => Promise.resolve([]), saveTabs: () => {} },
-      quickSend: { load: () => Promise.resolve({ items: [], groups: [] }), save: () => {} }
+      commands: { load: () => Promise.resolve({ version: 2, commands: [], folders: [] }), save: () => {} }
     }
     const tab = useTabStore.getState().tabs[0]
     expect(() => {

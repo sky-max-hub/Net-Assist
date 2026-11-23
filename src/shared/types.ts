@@ -45,6 +45,8 @@ export interface TabState {
   config: TabConfig
   messages: Message[]
   sendOptions: SendOptions
+  /** 本连接在快捷栏中隐藏的指令 id；空数组 = 全部显示 */
+  hiddenCommandIds: string[]
 }
 
 export interface SendOptions {
@@ -54,6 +56,7 @@ export interface SendOptions {
   splitView: boolean
 }
 
+/** @deprecated 旧扁平快捷指令，仅用于迁移；新数据见 QuickCommandTree */
 export interface QuickSendItem {
   id: string
   name: string
@@ -61,9 +64,31 @@ export interface QuickSendItem {
   groupId?: string
 }
 
+/** @deprecated 旧扁平分组，仅用于迁移 */
 export interface QuickSendGroup {
   id: string
   name: string
+}
+
+export interface QuickCommand {
+  id: string
+  name: string
+  content: string
+}
+
+export interface QuickCommandFolder {
+  id: string
+  name: string
+  open: boolean
+  commands: QuickCommand[]
+  folders: QuickCommandFolder[]
+}
+
+export interface QuickCommandTree {
+  version: 2
+  /** 根层（未分组）命令 */
+  commands: QuickCommand[]
+  folders: QuickCommandFolder[]
 }
 
 export interface ClientInfo {
@@ -78,4 +103,5 @@ export interface PersistedTab {
   type: TabType
   config: TabConfig
   sendOptions: SendOptions
+  hiddenCommandIds?: string[]
 }

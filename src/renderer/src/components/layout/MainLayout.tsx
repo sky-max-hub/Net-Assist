@@ -1,60 +1,73 @@
-import { useEffect, useCallback } from 'react'
+import { useEffect } from 'react'
 import { useTabStore } from '../../store/tab-store'
 import { useUiStore } from '../../store/ui-store'
-import { useIpcListeners, useIpc } from '../../hooks/useIpc'
-import Sidebar from './Sidebar'
+import { useIpcListeners } from '../../hooks/useIpc'
+import TitleBar from './TitleBar'
 import Welcome from '../common/Welcome'
 import TabContent from '../tab/TabContent'
 import ToastHost from '../common/Toast'
 import SettingsModal from '../settings/SettingsModal'
+import ConnPanel from '../connections/ConnPanel'
+import CommandModal from '../quick-send/CommandModal'
+import FolderModal from '../quick-send/FolderModal'
 import './MainLayout.css'
 
 export default function MainLayout(): JSX.Element {
   const tabs = useTabStore((s) => s.tabs)
   const activeTabId = useTabStore((s) => s.activeTabId)
   const loadPersistedTabs = useTabStore((s) => s.loadPersistedTabs)
-  const loadQuickSend = useTabStore((s) => s.loadQuickSend)
+  const loadCommands = useTabStore((s) => s.loadCommands)
   const loadSettings = useUiStore((s) => s.loadSettings)
+  const loadHiddenConns = useUiStore((s) => s.loadHiddenConns)
+  const hiddenConnIds = useUiStore((s) => s.hiddenConnIds)
   const activeTab = tabs.find((t) => t.id === activeTabId) ?? null
-  const { send } = useIpc()
 
   useIpcListeners()
 
   useEffect(() => {
     loadPersistedTabs()
-    loadQuickSend()
+    loadCommands()
     loadSettings()
+    loadHiddenConns()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  // 快捷指令发送：沿用既有 handleQuickSend 语义（直接编码发送）
-  const handleQuickSend = useCallback(async (content: string) => {
-    if (!activeTab) return
-    const opts = activeTab.sendOptions
-    const finalText = content
-
-    let bytes: Uint8Array
-    if (opts.encoding === 'gbk') {
-      const encoded = await window.electronAPI.encoding.encodeText(finalText, 'gbk')
-      bytes = new Uint8Array(encoded)
-    } else if (opts.encoding === 'ascii') {
-      bytes = new Uint8Array(finalText.split('').map((c) => c.charCodeAt(0) & 0x7f))
-    } else {
-      bytes = new TextEncoder().encode(finalText)
+  // 清洗失效的隐藏连接 id（标签已被删除）
+  useEffect(() => {
+    const known = new Set(tabs.map((t) => t.id))
+    const stale = hiddenConnIds.filter((id) => !known.has(id))
+    if (tabs.length > 0 && stale.length > 0) {
+      useUiStore.getState().hideConns(hiddenConnIds.filter((id) => known.has(id)))
     }
-    send(activeTab.id, bytes, opts.encoding)
-  }, [activeTab, send])
+  }, [tabs, hiddenConnIds])
+
+  // 全局快捷键：Ctrl/Cmd+K 开关快捷指令抽屉，Esc 收起所有浮层
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent): void => {
+      if ((e.key === 'k' || e.key === 'K') && (e.ctrlKey || e.metaKey)) {
+        e.preventDefault()
+        if (useTabStore.getState().activeTabId) useUiStore.getState().toggleCmdDrawer()
+        return
+      }
+      if (e.key === 'Escape') useUiStore.getState().closeAllOverlays()
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [])
 
   return (
     <div className="app-root">
+      <TitleBar />
       <div className="app-body">
-        <Sidebar onQuickSend={handleQuickSend} />
         <main className="workspace">
           {activeTab ? <TabContent tab={activeTab} /> : <Welcome />}
         </main>
       </div>
+      <ConnPanel />
       <ToastHost />
       <SettingsModal />
+      <CommandModal />
+      <FolderModal />
     </div>
   )
 }

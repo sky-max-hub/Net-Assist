@@ -1,0 +1,47 @@
+/* ── 快捷指令栏（原型 260–283 行）────────────────────────────── */
+.cmd-bar { margin-bottom: 8px; border: 1px solid var(--border-soft); border-radius: var(--radius-md); background: var(--surface-warm); }
+.cmd-bar-head { display: flex; align-items: center; gap: 8px; padding: 3px 6px 3px 8px; min-width: 0; }
+.cmd-bar-btn { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 8px; border: 1px solid transparent; border-radius: 7px; background: transparent; color: var(--fg-2); font-size: 12px; font-weight: 600; transition: background var(--motion-fast) var(--ease-standard), border-color var(--motion-fast) var(--ease-standard), color var(--motion-fast) var(--ease-standard); }
+.cmd-bar-btn:hover { background: color-mix(in oklab, var(--fg) 6%, transparent); color: var(--fg); }
+.cmd-bar-btn:focus-visible { box-shadow: var(--focus-ring); border-color: var(--accent); }
+.cmd-bar-btn[aria-expanded="true"] { background: var(--bg); border-color: var(--border); color: var(--fg); }
+.cmd-bar-btn .ic { width: 13px; height: 13px; }
+.cmd-bar-btn .cb-chev { width: 11px; height: 11px; color: var(--meta); transition: transform var(--motion-fast) var(--ease-standard); }
+.cmd-bar-btn[aria-expanded="true"] .cb-chev { transform: rotate(180deg); }
+.cb-count { font-family: var(--font-mono); font-size: 10.5px; color: var(--muted); }
+.cb-count b { color: var(--fg-2); font-weight: 600; }
+.cmd-bar-scope { min-width: 0; display: flex; align-items: baseline; gap: 5px; font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; }
+.cmd-bar-scope .cb-conn { color: var(--fg-2); overflow: hidden; text-overflow: ellipsis; }
+.cmd-bar-scope .cb-sep { color: var(--meta); }
+.cmd-bar-head .spacer { flex: 1; }
+.cmd-bar-link { flex: none; display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 7px; border: 1px solid transparent; border-radius: 7px; background: transparent; color: var(--muted); font-size: 11.5px; transition: background var(--motion-fast) var(--ease-standard), border-color var(--motion-fast) var(--ease-standard), color var(--motion-fast) var(--ease-standard); }
+.cmd-bar-link:hover { background: color-mix(in oklab, var(--fg) 6%, transparent); border-color: var(--border-soft); color: var(--fg-2); }
+.cmd-bar-link[aria-expanded="true"] { background: var(--bg); border-color: var(--border); color: var(--fg); }
+.cmd-bar-link .ic { width: 12px; height: 12px; }
+.cmd-bar-add { flex: none; width: 24px; height: 24px; }
+.cmd-bar-add .ic { width: 13px; height: 13px; }
+/* ── 悬浮指令抽屉（原型 284–311 行）────────────────────────── */
+.cmd-drawer { position: fixed; z-index: 64; width: min(560px, calc(100vw - 24px)); max-height: min(46vh, 360px); display: flex; flex-direction: column; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-md); box-shadow: 0 12px 32px rgba(0, 0, 0, .08); animation: fadeIn .14s var(--ease-standard); }
+.cmd-drawer-head { flex: none; display: flex; align-items: center; gap: 8px; padding: 5px 6px 4px 11px; border-bottom: 1px solid var(--border-soft); min-width: 0; }
+.cmd-drawer-title { flex: none; font-size: 11px; font-weight: 600; color: var(--fg-2); }
+.cmd-drawer-scope { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-mono); font-size: 10.5px; color: var(--muted); }
+.cmd-drawer-head .spacer { flex: 1; }
+.cmd-drawer-close { flex: none; width: 24px; height: 24px; }
+.cmd-drawer-close .ic { width: 12px; height: 12px; }
+.cmd-drawer-body { flex: 1; min-height: 0; overflow-y: auto; padding: 6px 10px 9px; scrollbar-width: thin; overscroll-behavior: contain; }
+.cmd-lane + .cmd-lane { margin-top: 2px; }
+.cmd-lane-head { display: flex; align-items: center; gap: 5px; padding: 3px 2px 2px; font-size: 10.5px; font-weight: 600; color: var(--muted); min-width: 0; }
+.cmd-lane-head .ic { width: 11px; height: 11px; color: var(--meta); flex: none; }
+.cmd-lane-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cmd-lane-head .n { flex: none; font-family: var(--font-mono); font-size: 10px; color: var(--meta); }
+.cmd-lane-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.cmd-drawer-body .chip { background: var(--bg); }
+.cmd-empty { display: block; width: 100%; padding: 8px 10px; border: 1px dashed var(--border); border-radius: 8px; background: transparent; color: var(--muted); font-size: 11.5px; text-align: center; cursor: pointer; transition: border-color var(--motion-fast) var(--ease-standard), color var(--motion-fast) var(--ease-standard), background var(--motion-fast) var(--ease-standard); }
+.cmd-empty:hover { border-color: var(--meta); color: var(--fg); background: var(--bg); }
+/* chip 内的立即发送按钮 */
+.chip { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; padding: 3px 6px 3px 10px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface-warm); color: var(--fg-2); cursor: pointer; max-width: 200px; transition: border-color var(--motion-fast) var(--ease-standard), color var(--motion-fast) var(--ease-standard), background var(--motion-fast) var(--ease-standard); }
+.chip .chip-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chip:hover { border-color: var(--meta); color: var(--fg); }
+.chip:focus-visible { box-shadow: var(--focus-ring); outline: none; border-color: var(--accent); }
+.chip-send { flex: none; display: inline-grid; place-items: center; width: 17px; height: 17px; padding: 0; border: 0; border-radius: 4px; background: transparent; color: var(--success); cursor: pointer; }
+.chip-send:hover { background: color-mix(in oklab, var(--success) 14%, transparent); }

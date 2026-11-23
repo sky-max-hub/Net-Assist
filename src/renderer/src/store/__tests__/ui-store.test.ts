@@ -38,4 +38,28 @@ describe('ui-store', () => {
     useUiStore.getState().resetSettings()
     expect(useUiStore.getState().settings.maxTabs).toBe(20)
   })
+
+  it('三个浮层互斥：打开一个会关掉其它两个', () => {
+    useUiStore.setState({ connPanelOpen: false, cmdPanelOpen: false, cmdDrawerOpen: false })
+    useUiStore.getState().toggleConnPanel()
+    expect(useUiStore.getState().connPanelOpen).toBe(true)
+    useUiStore.getState().toggleCmdDrawer()
+    expect(useUiStore.getState().cmdDrawerOpen).toBe(true)
+    expect(useUiStore.getState().connPanelOpen).toBe(false)
+    useUiStore.getState().toggleCmdPanel()
+    expect(useUiStore.getState().cmdPanelOpen).toBe(true)
+    expect(useUiStore.getState().cmdDrawerOpen).toBe(false)
+  })
+
+  it('hiddenConnIds 持久化到 localStorage，并可全部恢复', () => {
+    useUiStore.getState().showAllConns()
+    useUiStore.getState().toggleConnPinned('t1')
+    expect(useUiStore.getState().hiddenConnIds).toEqual(['t1'])
+    expect(JSON.parse(localStorage.getItem('netassist.hiddenConns')!)).toEqual(['t1'])
+    useUiStore.getState().toggleConnPinned('t1')
+    expect(useUiStore.getState().hiddenConnIds).toEqual([])
+    useUiStore.getState().hideConns(['t2', 't3'])
+    useUiStore.getState().showAllConns()
+    expect(useUiStore.getState().hiddenConnIds).toEqual([])
+  })
 })

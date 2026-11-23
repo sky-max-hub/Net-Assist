@@ -1,7 +1,7 @@
 /* ════════════════════════════════════════════════════════════════
-   MainLayout 布局壳：.app-body（Sidebar + .workspace）
-   来源：docs/ui/netassist-app.html 行 51–52（原样迁移）
-   （.app-root 定义见 design/tokens.css；滚动条等全局样式亦在 tokens.css）
+   MainLayout 布局壳：TitleBar + .app-body（.workspace）
+   侧栏已在 2026-11 的连接管理重构中移除，工作区占满宽度
+   （.app-root / .titlebar 定义见 design/tokens.css、layout/TitleBar.css）
    ════════════════════════════════════════════════════════════════ */
 .app-body { flex: 1; display: flex; min-height: 0; }
 /* min-height: 0 使 workspace 可被 app-body 高度约束，msg-area 才能高度受限并滚动 */
